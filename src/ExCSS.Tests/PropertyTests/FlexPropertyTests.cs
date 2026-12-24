@@ -117,6 +117,31 @@ html {
             Assert.False(property.HasValue);
         }
 
+        [Theory]
+        [InlineData("flex-flow: row wrap", "flex-flow: row wrap")]
+        [InlineData("flex-flow: wrap column", "flex-flow: column wrap")]
+        [InlineData("flex-flow: wrap", "flex-flow: wrap")]
+        [InlineData("flex-flow: column", "flex-flow: column")]
+        [InlineData("flex-flow: row wrap !important", "flex-flow: row wrap !important")]
+        [InlineData("flex-flow: row wrap; flex-wrap: nowrap", "flex-flow: row nowrap")]
+        [InlineData("flex-direction: row; flex-wrap: wrap", "flex-flow: row wrap")]
+        [InlineData("flex-flow: inherit", "flex-flow: inherit")]
+        [InlineData("flex-flow: initial", "flex-flow: initial")]
+        public void FlexFlowIsRebuiltFromItsLonghands(string declarations, string expected)
+        {
+            Assert.Equal(expected, ParseDeclarations(declarations).ToCss());
+        }
+
+        [Fact]
+        public void FlexFlowGlobalKeywordAppliesToBothLonghands()
+        {
+            var style = ParseDeclarations("flex-flow: inherit");
+
+            Assert.Equal("inherit", style.FlexDirection);
+            Assert.Equal("inherit", style.FlexWrap);
+            Assert.Equal("inherit", style.FlexFlow);
+        }
+
         private static StyleDeclaration ParseDeclarations(string declarations)
         {
             var parser = new StylesheetParser();
